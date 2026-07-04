@@ -62,16 +62,31 @@ venv\Scripts\activate  # Windows
 pip install -r requirements.txt
 ```
 
-## Configuration
+## Environment Setup
 
-Create a `.env` file with your API keys:
+Copy `.env.example` to `.env`:
 
-```env
-OPENROUTER_API_KEY=your_openrouter_key
-TAVILY_API_KEY=your_tavily_key  # Optional, for web search
-OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
-OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+**Windows**
+```cmd
+copy .env.example .env
 ```
+
+**Linux/macOS**
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and insert your own API keys.
+
+Required variables:
+- `OPENROUTER_API_KEY` — Your OpenRouter API key
+- `TAVILY_API_KEY` — Your Tavily API key (optional, for web search)
+
+Optional variables:
+- `OPENROUTER_MODEL` — Model to use (default: `nvidia/nemotron-3-ultra-550b-a55b:free`)
+- `OPENROUTER_BASE_URL` — API base URL (default: `https://openrouter.ai/api/v1`)
+
+> **Note:** `.env` is intentionally ignored by Git (see `.gitignore`). Never commit your API keys.
 
 ## Usage
 

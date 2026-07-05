@@ -4,6 +4,7 @@ from typing import Any
 
 from rich.console import Console
 
+from agents.browser import run as browser_run
 from agents.coding import run as coding_run
 from agents.image import run as image_run
 from agents.orchestrator import execute as orchestrator_execute
@@ -14,6 +15,7 @@ from agents.social import run as social_run
 from agents.video import run as video_run
 from agents.vision import run as vision_run
 from agents.voice import run as voice_run
+from agents.browser import run as browser_run
 from config.logging_config import logger
 from memory.store import get_profile, set_profile
 from tools.tool_manager import execute as tool_execute
@@ -48,6 +50,18 @@ VOICE_KEYWORDS: list[str] = [
 
 VISION_KEYWORDS: list[str] = [
     "camera", "see", "image analysis",
+]
+
+BROWSER_KEYWORDS: list[str] = [
+    "browse", "browser", "open url", "go to", "navigate", "click", "scroll",
+    "fill form", "screenshot", "google", "youtube", "search web",
+]
+
+BROWSER_KEYWORDS: list[str] = [
+    "browser", "open url", "google search", "youtube search", "go back", "go forward",
+    "refresh", "scroll up", "scroll down", "click", "fill", "press key", "wait for",
+    "screenshot", "download", "upload", "new tab", "close tab", "execute js", "run js",
+    "launch browser", "start browser", "close browser", "quit browser",
 ]
 
 
@@ -191,6 +205,10 @@ def run(user_input: str) -> str:
     if _contains_keyword(text, VISION_KEYWORDS):
         logger.info("Routing to Vision Agent")
         return vision_run(user_input)
+
+    if _contains_keyword(text, BROWSER_KEYWORDS):
+        logger.info("Routing to Browser Agent")
+        return browser_run(user_input)
 
     logger.info("Routing to General Chat (Coding Agent)")
     return coding_run(user_input)

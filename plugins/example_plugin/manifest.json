@@ -1,0 +1,9 @@
+{
+    "name": "example_plugin",
+    "version": "1.0.0",
+    "description": "An example plugin demonstrating the plugin system",
+    "author": "RoohuAI Team",
+    "entry_point": "plugin.py",
+    "dependencies": [],
+    "api_version": "1.0"
+}

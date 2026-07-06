@@ -1,9 +1,8 @@
-"""Router module for agent selection.
-
-This module handles routing logic to determine which specialized
-agent should handle a given user request.
-"""
-
-from agents.manager import run as manager_run
+"""Router module for agent selection."""
 
 __all__ = ["manager_run"]
+
+
+def manager_run(user_input: str) -> str:
+    from agents.manager import run as _run
+    return _run(user_input)

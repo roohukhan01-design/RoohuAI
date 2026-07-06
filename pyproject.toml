@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "roohu-ai"
-version = "0.1.0"
+version = "2.1.0"
 description = "Roohu AI - Multi-agent AI assistant with memory, tools, and orchestration"
 readme = "README.md"
 requires-python = ">=3.10"

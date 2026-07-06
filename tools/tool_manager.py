@@ -2,7 +2,31 @@
 
 
 from config.logging_config import logger
+from tools.desktop import (
+    copy,
+    desktop_tool,
+    double_click,
+    get_clipboard,
+    keyboard_type,
+    mouse_click,
+    open_application,
+    paste,
+    press_key,
+    right_click,
+    scroll,
+)
+from tools.file_manager import (
+    read_file,
+)
 from tools.python_executor import execute_python as python_execute
+from tools.terminal import execute_terminal
+from tools.vision import (
+    capture_active_window,
+    capture_screen,
+    describe_image,
+    extract_text,
+    vision_tool,
+)
 from tools.web_search import search as web_search
 
 WEB_KEYWORDS: list[str] = [
@@ -18,12 +42,81 @@ FILE_KEYWORDS: list[str] = [
     "open file",
     "pdf",
     "txt",
+    "write file",
+    "create file",
+    "list directory",
+    "list folder",
+    "create directory",
+    "create folder",
+    "delete file",
+    "delete folder",
+    "copy file",
+    "copy folder",
+    "move file",
+    "move folder",
+    "zip",
+    "compress",
+    "extract",
+    "unzip",
+    "search file",
+    "find file",
+]
+
+DESKTOP_KEYWORDS: list[str] = [
+    "open",
+    "launch",
+    "start",
+    "close",
+    "quit",
+    "mouse",
+    "click",
+    "double click",
+    "right click",
+    "drag",
+    "scroll",
+    "type",
+    "press",
+    "key",
+    "hotkey",
+    "shortcut",
+    "copy",
+    "paste",
+    "clipboard",
+    "notification",
+    "notify",
+    "alert",
+]
+
+VISION_KEYWORDS: list[str] = [
+    "screenshot",
+    "screen capture",
+    "capture screen",
+    "capture window",
+    "capture region",
+    "ocr",
+    "extract text",
+    "read image",
+    "describe image",
+    "save screenshot",
+]
+
+TERMINAL_KEYWORDS: list[str] = [
+    "run",
+    "execute",
+    "terminal",
+    "command",
+    "cmd",
+    "shell",
+    "bash",
+    "powershell",
 ]
 
 IMAGE_KEYWORDS: list[str] = [
     "image",
     "draw",
     "logo",
+    "generate image",
+    "create image",
 ]
 
 
@@ -87,19 +180,6 @@ def _extract_search_query(user_input: str) -> str | None:
     return None
 
 
-def read_file(path: str) -> str:
-    """Placeholder for file reading tool.
-
-    Args:
-        path: File path to read.
-
-    Returns:
-        Placeholder response.
-    """
-    logger.debug("File read requested: %s", path)
-    return "[Tool Manager] File reading tool selected."
-
-
 def generate_image(prompt: str) -> str:
     """Placeholder for image generation tool.
 
@@ -115,10 +195,10 @@ def generate_image(prompt: str) -> str:
 
 def execute(user_input: str) -> str | None:
     """Inspect user input and route to the appropriate tool.
-
+    
     Args:
         user_input: The user's message.
-
+    
     Returns:
         Tool result string if a tool was selected, None otherwise.
     """
@@ -141,11 +221,142 @@ def execute(user_input: str) -> str | None:
         return web_search(user_input)
 
     if _contains_keyword(text, FILE_KEYWORDS):
-        logger.info("Routing to file reader (keyword match)")
-        return read_file(user_input)
+        logger.info("Routing to file manager (keyword match)")
+        path = user_input
+        for prefix in ["read file ", "open file "]:
+            if text.startswith(prefix):
+                path = user_input[len(prefix):].strip()
+                break
+        try:
+            return read_file(path)
+        except FileNotFoundError as e:
+            return f"[Tool Manager] File not found: {e}"
+
+    if _contains_keyword(text, DESKTOP_KEYWORDS):
+        logger.info("Routing to desktop automation tool (keyword match)")
+        return execute_desktop_command(text)
+
+    if _contains_keyword(text, VISION_KEYWORDS):
+        logger.info("Routing to vision tool (keyword match)")
+        return execute_vision_command(text)
+
+    if _contains_keyword(text, TERMINAL_KEYWORDS):
+        logger.info("Routing to terminal tool (keyword match)")
+        return execute_terminal_command(text)
 
     if _contains_keyword(text, IMAGE_KEYWORDS):
-        logger.info("Routing to image generator (keyword match)")
+        logger.info("Routing to image processor (keyword match)")
         return generate_image(user_input)
 
     return None
+
+
+def execute_desktop_command(user_input: str) -> str:
+    """Execute desktop automation commands.
+    
+    Args:
+        user_input: The user's command string.
+        
+    Returns:
+        Result string from the desktop tool.
+    """
+    text = user_input.lower().strip()
+
+    # Simple command parsing for common operations
+    if "open" in text or "launch" in text or "start" in text:
+        # Extract application name
+        app_name = user_input
+        for prefix in ["open ", "launch ", "start "]:
+            if app_name.lower().startswith(prefix):
+                app_name = app_name[len(prefix):].strip()
+                break
+        return open_application(app_name)
+
+    if "close" in text or "quit" in text:
+        app_name = user_input
+        for prefix in ["close ", "quit "]:
+            if app_name.lower().startswith(prefix):
+                app_name = app_name[len(prefix):].strip()
+                break
+        return f"Close command received for: {app_name}"
+
+    if "mouse move" in text or "move mouse" in text:
+        # Extract coordinates
+        # This is a simple implementation - in practice, you'd want more robust parsing
+        return "Mouse move command received (simplified)"
+
+    if "click" in text:
+        if "right" in text:
+            return right_click()
+        elif "double" in text:
+            return double_click()
+        else:
+            return mouse_click()
+
+    if "scroll" in text:
+        # Extract scroll amount
+        return scroll(100)  # Default scroll up
+
+    if "type" in text:
+        # Extract text to type
+        return keyboard_type("Sample text")
+
+    if "press" in text:
+        return press_key("enter")
+
+    if "copy" in text:
+        return copy("Sample copied text")
+
+    if "paste" in text:
+        return paste()
+
+    if "clipboard" in text:
+        return get_clipboard()
+
+    return desktop_tool.execute(user_input) if hasattr(desktop_tool, 'execute') else "Desktop command processed"
+
+
+def execute_vision_command(user_input: str) -> str:
+    """Execute vision/OCR commands.
+    
+    Args:
+        user_input: The user's command string.
+        
+    Returns:
+        Result string from the vision tool.
+    """
+    text = user_input.lower().strip()
+
+    if "screenshot" in text or "capture screen" in text:
+        return capture_screen()
+
+    if "active window" in text:
+        return capture_active_window()
+
+    if "extract text" in text:
+        # In a real implementation, you'd extract the image path from the command
+        return extract_text("screenshot.png")  # Placeholder
+
+    if "describe" in text:
+        return describe_image("screenshot.png")  # Placeholder
+
+    return vision_tool.execute(user_input) if hasattr(vision_tool, 'execute') else "Vision command processed"
+
+
+def execute_terminal_command(user_input: str) -> str:
+    """Execute terminal commands.
+    
+    Args:
+        user_input: The user's command string.
+        
+    Returns:
+        Result string from the terminal tool.
+    """
+    # Remove common prefixes
+    command = user_input
+    for prefix in ["run ", "execute ", "terminal ", "command "]:
+        if command.lower().startswith(prefix):
+            command = command[len(prefix):].strip()
+            break
+
+    return execute_terminal(command)

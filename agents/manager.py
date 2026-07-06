@@ -4,18 +4,6 @@ from typing import Any
 
 from rich.console import Console
 
-from agents.browser import run as browser_run
-from agents.coding import run as coding_run
-from agents.image import run as image_run
-from agents.orchestrator import execute as orchestrator_execute
-from agents.planner import plan as planner_plan
-from agents.planner import run as planner_run
-from agents.research import run as research_run
-from agents.social import run as social_run
-from agents.video import run as video_run
-from agents.vision import run as vision_run
-from agents.voice import run as voice_run
-from agents.browser import run as browser_run
 from config.logging_config import logger
 from memory.store import get_profile, set_profile
 from tools.tool_manager import execute as tool_execute
@@ -53,17 +41,11 @@ VISION_KEYWORDS: list[str] = [
 ]
 
 BROWSER_KEYWORDS: list[str] = [
-    "browse", "browser", "open url", "go to", "navigate", "click", "scroll",
-    "fill form", "screenshot", "google", "youtube", "search web",
-]
-
-BROWSER_KEYWORDS: list[str] = [
     "browser", "open url", "google search", "youtube search", "go back", "go forward",
     "refresh", "scroll up", "scroll down", "click", "fill", "press key", "wait for",
     "screenshot", "download", "upload", "new tab", "close tab", "execute js", "run js",
     "launch browser", "start browser", "close browser", "quit browser",
 ]
-
 
 console = Console()
 
@@ -144,6 +126,18 @@ def run(user_input: str) -> str:
     Returns:
         The selected agent's response.
     """
+    from agents.browser import run as browser_run
+    from agents.coding import run as coding_run
+    from agents.image import run as image_run
+    from agents.orchestrator import execute as orchestrator_execute
+    from agents.planner import plan as planner_plan
+    from agents.planner import run as planner_run
+    from agents.research import run as research_run
+    from agents.social import run as social_run
+    from agents.video import run as video_run
+    from agents.vision import run as vision_run
+    from agents.voice import run as voice_run
+
     logger.info("Processing user input: %s", user_input[:100])
 
     # Check for tool usage first

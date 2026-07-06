@@ -1,10 +1,9 @@
 """Browser Agent - Web automation using Playwright."""
 
 import asyncio
-import logging
-from typing import Any, Optional
 
-from playwright.async_api import async_playwright, Browser, Page, Playwright
+from playwright.async_api import Browser, Page, Playwright, async_playwright
+
 from config.logging_config import logger
 
 
@@ -13,9 +12,9 @@ class BrowserAgent:
 
     def __init__(self, headless: bool = True):
         self.headless = headless
-        self._playwright: Optional[Playwright] = None
-        self._browser: Optional[Browser] = None
-        self._page: Optional[Page] = None
+        self._playwright: Playwright | None = None
+        self._browser: Browser | None = None
+        self._page: Page | None = None
 
     async def _ensure_browser(self) -> Page:
         """Ensure browser and page are initialized."""
@@ -328,7 +327,7 @@ class BrowserAgent:
             raise RuntimeError(f"Failed to close tab: {e}") from e
 
 
-_browser_agent: Optional[BrowserAgent] = None
+_browser_agent: BrowserAgent | None = None
 
 
 def get_browser_agent(headless: bool = True) -> BrowserAgent:
